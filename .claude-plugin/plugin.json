@@ -1,0 +1,23 @@
+{
+  "name": "ui-motion-skills",
+  "version": "0.1.0",
+  "description": "Research-backed UI and motion guidance for building interfaces with Claude Code: visual design rules and five SaaS design directions, motion tokens with an 18-pattern spec, and 39 frontend effect techniques with browser-support and accessibility notes.",
+  "author": {
+    "name": "Sunny Nalumaru"
+  },
+  "homepage": "https://github.com/hariyan04/ui-motion-skills",
+  "repository": "https://github.com/hariyan04/ui-motion-skills",
+  "license": "MIT",
+  "keywords": [
+    "ui",
+    "design",
+    "motion",
+    "animation",
+    "css",
+    "gsap",
+    "accessibility",
+    "design-tokens",
+    "frontend",
+    "saas"
+  ]
+}

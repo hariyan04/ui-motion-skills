@@ -1,0 +1,13 @@
+{
+  "name": "ui-motion-skills",
+  "owner": {
+    "name": "Sunny Nalumaru"
+  },
+  "plugins": [
+    {
+      "name": "ui-motion-skills",
+      "source": "./",
+      "description": "Research-backed UI and motion guidance for building interfaces with Claude Code: visual design, motion tokens and spec, and 39 frontend effect techniques."
+    }
+  ]
+}

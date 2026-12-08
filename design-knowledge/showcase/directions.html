@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Five directions for one access-review screen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Instrument+Sans:wght@400;500;600&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* ---------- page chrome (deliberately quiet) ---------- */
+  :root {
+    --dur-short-exit: 160ms; --dur-short: 240ms; --dur-medium: 420ms;
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1); --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
+  }
+  @media (prefers-reduced-motion: reduce) { :root { --dur-short-exit: 0ms; --dur-short: 120ms; --dur-medium: 120ms; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: #222; background: #E9EAEC; }
+  .page { max-width: 1280px; margin: 0 auto; padding: 32px 24px 64px; }
+  .page h1 { font-size: 22px; font-weight: 600; margin: 0 0 4px; }
+  .page > p { margin: 0 0 20px; color: #555; max-width: 70ch; }
+  .switch { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+  .switch label { position: relative; }
+  .switch input { position: absolute; opacity: 0; inset: 0; }
+  .switch span { display: block; padding: 8px 14px; border-radius: 6px; background: #fff; border: 1px solid #C9CBD0; cursor: pointer; font-weight: 500; }
+  .switch input:checked + span { background: #222; color: #fff; border-color: #222; }
+  .switch input:focus-visible + span { outline: 2px solid #1F4FD1; outline-offset: 2px; }
+  .frame { border-radius: 10px; overflow: auto; box-shadow: 0 0 0 1px rgb(0 0 0 / .08), 0 12px 32px rgb(0 0 0 / .08); background: #fff; }
+  .screen { min-width: 1080px; height: 640px; transition: opacity var(--dur-short) var(--ease-out); }
+  .screen.is-out { opacity: 0; transition: opacity var(--dur-short-exit) var(--ease-in); }
+  .notes { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 20px; }
+  .notes h2 { font-size: 15px; margin: 0 0 6px; }
+  .notes ul { margin: 0; padding-left: 18px; color: #333; }
+  .notes li { margin: 2px 0; }
+  .meta { margin-top: 12px; color: #555; font-size: 14px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 760px) { .notes { grid-template-columns: 1fr; } }
+
+  button { font: inherit; cursor: pointer; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* ---------- D1 Ledger ---------- */
+  .d1 { display: grid; grid-template-columns: 200px 1fr; font: 13px/1.45 "Geist", system-ui, sans-serif; color: #000; background: #fff; height: 100%; }
+  .d1 nav { border-right: 1px solid #E3E4E6; padding: 16px 12px; }
+  .d1 .logo { font-weight: 600; font-size: 15px; margin: 0 8px 20px; }
+  .d1 nav a { display: block; padding: 6px 8px; color: #5E6166; text-decoration: none; border-radius: 4px; }
+  .d1 nav a[aria-current] { color: #000; background: #F5F5F6; font-weight: 500; }
+  .d1 main { display: flex; flex-direction: column; min-width: 0; }
+  .d1 header { display: flex; align-items: center; gap: 12px; padding: 14px 20px; border-bottom: 1px solid #E3E4E6; }
+  .d1 header h2 { font-size: 15px; font-weight: 600; margin: 0; flex: 1; }
+  .d1 .crumb { color: #5E6166; font-weight: 400; }
+  .d1 input { font: inherit; padding: 5px 8px; border: 1px solid #8A8D93; border-radius: 4px; width: 220px; }
+  .d1 .summary { display: flex; gap: 20px; padding: 10px 20px; border-bottom: 1px solid #E3E4E6; color: #5E6166; }
+  .d1 .summary b { color: #000; font-weight: 600; }
+  .d1 .summary .spacer { flex: 1; }
+  .d1 .btn { padding: 5px 10px; border-radius: 4px; border: 1px solid #8A8D93; background: #fff; }
+  .d1 .btn-primary { background: #000; color: #fff; border-color: #000; }
+  .d1 table { border-collapse: collapse; width: 100%; }
+  .d1 th, .d1 td { text-align: left; padding: 0 10px; height: 32px; border-bottom: 1px solid #E3E4E6; white-space: nowrap; }
+  .d1 th { font-weight: 500; color: #5E6166; background: #F5F5F6; position: sticky; top: 0; }
+  .d1 td:first-child, .d1 th:first-child { padding-left: 20px; width: 1%; }
+  .d1 tr[aria-selected="true"] td { background: #EEF2FD; }
+  .d1 tr[aria-selected="true"] td:first-child { box-shadow: inset 2px 0 0 #1F4FD1; }
+  .d1 .muted { color: #5E6166; }
+  .d1 .risk-high { color: #B42318; font-weight: 500; }
+  .d1 .risk-med { color: #8A5A00; }
+  .d1 .keys { margin-top: auto; padding: 8px 20px; border-top: 1px solid #E3E4E6; color: #5E6166; }
+  .d1 kbd { font: inherit; border: 1px solid #C9CBD0; border-radius: 3px; padding: 0 4px; color: #000; }
+
+  /* ---------- D2 Instrument ---------- */
+  .d2 { font: 14px/1.45 "Instrument Sans", system-ui, sans-serif; color: #1B2230; background: #F6F7F9; height: 100%; padding: 20px 24px; display: flex; flex-direction: column; gap: 14px; }
+  .d2 header { display: flex; align-items: baseline; gap: 12px; }
+  .d2 header h2 { margin: 0; font-size: 20px; font-weight: 600; }
+  .d2 header p { margin: 0; color: #596273; flex: 1; }
+  .d2 .btn { padding: 6px 12px; border-radius: 6px; border: 1px solid #8A93A3; background: #fff; color: #1B2230; }
+  .d2 .health { background: #fff; border: 1px solid #E6E8EC; border-radius: 6px; padding: 16px 20px; display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 28px; align-items: center; }
+  .d2 .big { font-size: 32px; font-weight: 600; line-height: 1; }
+  .d2 .bar { height: 10px; border-radius: 5px; background: #E6E8EC; overflow: hidden; margin-top: 10px; display: flex; }
+  .d2 .bar i { display: block; height: 100%; transform-origin: left; }
+  .d2 .label { color: #596273; font-size: 13px; }
+  .d2 .stat { display: flex; gap: 22px; }
+  .d2 .stat div b { display: block; font-size: 24px; font-weight: 600; line-height: 1.1; }
+  .d2 .bysys { display: grid; grid-template-columns: 90px 1fr 34px; gap: 4px 10px; align-items: center; font-size: 13px; }
+  .d2 .bysys span.track { height: 6px; background: #E6E8EC; border-radius: 3px; overflow: hidden; }
+  .d2 .bysys span.track i { display: block; height: 100%; background: #3461D1; }
+  .d2 .tbl { background: #fff; border: 1px solid #E6E8EC; border-radius: 6px; overflow: hidden; flex: 1; }
+  .d2 table { border-collapse: collapse; width: 100%; }
+  .d2 th, .d2 td { text-align: left; padding: 0 14px; height: 40px; border-bottom: 1px solid #EEF0F3; white-space: nowrap; }
+  .d2 th { color: #596273; font-weight: 500; font-size: 13px; }
+  .d2 svg { display: block; }
+  .d2 .pill { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; }
+  .d2 .pill::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+  .d2 .pill.low::before { background: transparent; box-shadow: inset 0 0 0 1.5px currentColor; }
+  .d2 .high { color: #C93838; } .d2 .med { color: #9A6A00; } .d2 .low { color: #16855A; }
+
+  /* ---------- D3 Trust Bands ---------- */
+  .d3 { display: grid; grid-template-columns: 220px 1fr; font: 14px/1.5 "Manrope", system-ui, sans-serif; color: #1A2B3B; height: 100%; }
+  .d3 nav { background: #10243A; color: #fff; padding: 22px 16px; }
+  .d3 .logo { font-weight: 700; font-size: 16px; margin: 0 10px 28px; }
+  .d3 nav a { display: block; padding: 9px 10px; color: #9FB3C8; text-decoration: none; border-radius: 8px; font-weight: 500; }
+  .d3 nav a[aria-current] { color: #fff; background: rgb(255 255 255 / .08); }
+  .d3 main { display: flex; flex-direction: column; min-width: 0; background: #fff; }
+  .d3 .band { background: #EDF1F5; padding: 22px 28px 24px; }
+  .d3 .band h2 { margin: 0 0 16px; font-size: 18px; font-weight: 700; color: #10243A; }
+  .d3 .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; align-items: end; }
+  .d3 .kpis a { color: inherit; text-decoration: none; }
+  .d3 .kpis a:hover b, .d3 .kpis a:focus-visible b { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }
+  .d3 .kpis b { display: block; font-size: 40px; font-weight: 600; color: #10243A; line-height: 1.05; }
+  .d3 .kpis span { color: #4E6172; }
+  .d3 .cta { margin-top: 18px; padding: 10px 18px; border-radius: 8px; border: 0; background: #31F2BF; color: #10243A; font-weight: 700; }
+  .d3 .work { padding: 8px 28px; }
+  .d3 table { border-collapse: collapse; width: 100%; }
+  .d3 th, .d3 td { text-align: left; padding: 0 12px; height: 44px; border-bottom: 1px solid #E3E8EE; white-space: nowrap; }
+  .d3 th { color: #4E6172; font-weight: 600; font-size: 13px; }
+  .d3 .dec { display: flex; gap: 6px; }
+  .d3 .dec button { padding: 4px 10px; border-radius: 8px; border: 1px solid #B9C6D3; background: #fff; color: #1A2B3B; font-weight: 600; font-size: 13px; }
+  .d3 .tag { font-weight: 600; } .d3 .tag.high { color: #B42318; } .d3 .tag.med { color: #8A5A00; } .d3 .tag.low { color: #4E6172; font-weight: 500; }
+
+  /* ---------- D4 Workspace ---------- */
+  .d4 { display: grid; grid-template-columns: 340px 1fr; gap: 20px; padding: 20px; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: #1D1D1F; background: #FAFAFA; height: 100%; }
+  .d4 .queue h2 { font-size: 18px; margin: 4px 8px 14px; display: flex; justify-content: space-between; font-weight: 600; }
+  .d4 .queue h2 span { color: #5C5C5C; font-weight: 400; font-size: 15px; }
+  .d4 .queue ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+  .d4 .queue button { width: 100%; text-align: left; border: 0; background: transparent; padding: 10px 14px; border-radius: 12px; color: inherit; min-height: 56px; }
+  .d4 .queue button:hover { background: #F0F0F2; }
+  .d4 .queue button[aria-current="true"] { background: #fff; box-shadow: 0 0 0 1px #E4E4E7, 0 2px 8px rgb(0 0 0 / .05); }
+  .d4 .queue button:focus-visible { outline: 2px solid #0A6CDB; outline-offset: 1px; }
+  .d4 .queue b { display: block; font-weight: 600; }
+  .d4 .queue small { color: #5C5C5C; font-size: 13px; }
+  .d4 .detail { background: #fff; border-radius: 12px; box-shadow: 0 0 0 1px #ECECEE, 0 8px 24px rgb(0 0 0 / .06); padding: 28px 32px; display: flex; flex-direction: column; gap: 16px; }
+  .d4 .detail h3 { font-size: 24px; line-height: 1.25; margin: 0; font-weight: 600; max-width: 28ch; }
+  .d4 .detail p { margin: 0; color: #5C5C5C; }
+  .d4 .why { background: #FBEBE9; border-radius: 12px; padding: 14px 16px; }
+  .d4 .why b { display: block; font-size: 13px; margin-bottom: 2px; }
+  .d4 .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .d4 .facts div { border: 1px solid #ECECEE; border-radius: 12px; padding: 10px 14px; }
+  .d4 .facts small { color: #5C5C5C; display: block; font-size: 13px; }
+  .d4 .actions { margin-top: auto; display: flex; gap: 10px; }
+  .d4 .actions button { padding: 10px 20px; border-radius: 999px; border: 1px solid #D4D4D8; background: #fff; color: #1D1D1F; font-weight: 600; }
+  .d4 .actions .primary { background: #0A6CDB; color: #fff; border-color: #0A6CDB; }
+  .d4 .detail-in { animation: d4in var(--dur-medium) var(--ease-out) both; }
+  @keyframes d4in { from { opacity: 0; transform: translateY(12px); } }
+  @media (prefers-reduced-motion: reduce) { @keyframes d4in { from { opacity: 0; } } }
+
+  /* ---------- D5 Briefing ---------- */
+  .d5 { font: 14px/1.6 "Public Sans", system-ui, sans-serif; color: #ECEAE4; background: #14161B; height: 100%; padding: 40px 56px; display: flex; flex-direction: column; gap: 28px; }
+  .d5 .kicker { color: #A3A8B3; margin: 0; }
+  .d5 h2 { font: 400 46px/1.2 "Newsreader", Georgia, serif; margin: 0; max-width: 24em; letter-spacing: -0.01em; }
+  .d5 h2 .n { font-variant-numeric: tabular-nums lining-nums; }
+  .d5 .urgent h3 { font-size: 14px; font-weight: 600; margin: 0 0 4px; color: #ECEAE4; border-bottom: 1px solid #2E333D; padding-bottom: 10px; }
+  .d5 ol { list-style: none; margin: 0; padding: 0; counter-reset: r; }
+  .d5 li { counter-increment: r; display: grid; grid-template-columns: 36px 1fr 180px 90px; align-items: center; height: 48px; border-bottom: 1px solid #2E333D; }
+  .d5 li::before { content: counter(r); font: 400 20px/1 "Newsreader", Georgia, serif; color: #A3A8B3; }
+  .d5 li .who { color: #A3A8B3; }
+  .d5 li button { justify-self: end; background: none; border: 1px solid #4A505C; color: #ECEAE4; border-radius: 2px; padding: 4px 12px; }
+  .d5 li button:focus-visible, .d5 nav a:focus-visible { outline: 2px solid #ECEAE4; outline-offset: 2px; }
+  .d5 .amber { color: #E8B04A; } .d5 .red { color: #F28B82; }
+  .d5 nav { display: flex; gap: 28px; margin-top: auto; }
+  .d5 nav a { color: #ECEAE4; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: #4A505C; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Five directions for one access-review screen</h1>
+  <p>The same enterprise screen in each direction from <code>saas-design-directions.md</code>. A reviewer works through a quarterly access certification. The data is fictional.</p>
+
+  <fieldset class="switch" style="border:0;padding:0;margin:0 0 16px">
+    <legend class="sr-only">Design direction</legend>
+    <label><input type="radio" name="dir" value="d1" checked><span>D1 Ledger</span></label>
+    <label><input type="radio" name="dir" value="d2"><span>D2 Instrument</span></label>
+    <label><input type="radio" name="dir" value="d3"><span>D3 Trust Bands</span></label>
+    <label><input type="radio" name="dir" value="d4"><span>D4 Workspace</span></label>
+    <label><input type="radio" name="dir" value="d5"><span>D5 Briefing</span></label>
+  </fieldset>
+
+  <div class="frame"><div class="screen" id="screen"></div></div>
+
+  <section class="notes" aria-label="Strengths and weaknesses">
+    <div><h2>Strengths</h2><ul id="pros"></ul></div>
+    <div><h2>Weaknesses</h2><ul id="cons"></ul></div>
+  </section>
+  <p class="meta" id="meta"></p>
+</div>
+
+<script>
+const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const rows = [
+  { name: "Dana Okafor", system: "Salesforce", access: "Admin", used: 94, owner: "Ravi Patel", risk: "high", reason: "Admin rights unused for more than 90 days.", peers: "2 of 9", usage: [0,0,0,0,0,0,0,0,0,0,0,0], sig: [1,1,0,0,1,0] },
+  { name: "Luis Ferreira", system: "AWS production", access: "PowerUser", used: 41, owner: "Left company", risk: "high", reason: "The approving manager has left the company.", peers: "1 of 6", usage: [3,2,2,1,1,1,0,0,0,0,0,0], sig: [1,0,1,1,0,1] },
+  { name: "Priya Raman", system: "GitHub org", access: "Owner", used: 2, owner: "Mei Chen", risk: "med", reason: "Org owner is broader than this role usually needs.", peers: "3 of 14", usage: [5,6,4,7,6,5,7,6,8,7,6,7], sig: [0,1,0,0,0,0] },
+  { name: "Tomás Varga", system: "Workday", access: "HR Viewer", used: 63, owner: "Ana Silva", risk: "med", reason: "Sensitive HR data, last opened 63 days ago.", peers: "4 of 11", usage: [2,1,1,0,1,0,0,0,0,0,0,0], sig: [0,0,1,0,0,0] },
+  { name: "Grace Liu", system: "Snowflake", access: "Analyst", used: 1, owner: "Ravi Patel", risk: "low", reason: "Used daily and matches the role.", peers: "12 of 13", usage: [6,7,7,8,6,7,8,7,6,8,7,8], sig: [0,0,0,0,0,0] },
+  { name: "Omar Haddad", system: "Okta", access: "Super admin", used: 12, owner: "Mei Chen", risk: "high", reason: "Super admin is held by only 3 people; confirm it is still needed.", peers: "3 of 40", usage: [1,2,1,1,2,1,1,0,1,1,0,1], sig: [1,0,0,1,0,0] },
+  { name: "Elena Novak", system: "Jira", access: "Project admin", used: 5, owner: "Ana Silva", risk: "low", reason: "Used weekly and matches the role.", peers: "8 of 10", usage: [4,5,4,5,4,6,5,4,5,5,4,5], sig: [0,0,0,0,0,0] },
+  { name: "Kwame Mensah", system: "Stripe", access: "Developer", used: 30, owner: "Ravi Patel", risk: "med", reason: "Live-mode keys are visible to this role.", peers: "5 of 7", usage: [3,3,2,2,2,1,1,1,1,0,0,1], sig: [0,1,0,0,0,1] },
+];
+const riskWord = { high: "High", med: "Medium", low: "Low" };
+const ago = (d) => d === 1 ? "yesterday" : `${d} days ago`;
+
+const spark = (v) => { const w = 72, h = 16, m = 8; const pts = v.map((y, i) => `${(i / (v.length - 1) * w).toFixed(1)},${(h - 1 - y / m * (h - 2)).toFixed(1)}`).join(" ");
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="#596273" stroke-width="1.5"/></svg>`; };
+const glyph = (s) => `<svg width="${s.length * 8}" height="10" aria-hidden="true">${s.map((on, i) => `<rect x="${i * 8}" y="1" width="6" height="8" rx="1" fill="${on ? "#C93838" : "#E6E8EC"}"/>`).join("")}</svg>`;
+
+const DIRS = {
+  d1: {
+    pros: ["Highest density: 32 px rows and 13 px type; experts scan hundreds of rows.", "Two text colours, both above 4.5:1; risk is a word, not only a colour.", "Theme-proof and very fast to render: no images, gradients or shadows."],
+    cons: ["Low memorability; looks like many developer tools.", "Hierarchy relies on discipline: one stray bold breaks it.", "32 px rows are below 44 px touch targets, so it needs a comfortable-density option."],
+    meta: "Geist, tabular figures. Black #000000, muted #5E6166 (6.22:1), focus #1F4FD1. Radius 4 px. Motion: micro only, stepped selection (M07, M11).",
+    render: () => `<div class="d1">
+      <nav aria-label="Primary"><div class="logo">Keyward</div>
+        <a href="#" aria-current="page">Access reviews</a><a href="#">Policies</a><a href="#">People</a><a href="#">Systems</a><a href="#">Reports</a></nav>
+      <main><header><h2><span class="crumb">Access reviews /</span> Q4 certification</h2><input type="search" placeholder="Search people or systems" aria-label="Search"></header>
+        <div class="summary"><span><b class="num">214</b> open</span><span><b class="num">38</b> high risk</span><span><b class="num">12</b> overdue</span><span>Due Friday 12 December</span><span class="spacer"></span><button class="btn">Revoke selected</button><button class="btn btn-primary">Approve selected</button></div>
+        <table><thead><tr><th><input type="checkbox" aria-label="Select all"></th><th>Person</th><th>System</th><th>Access</th><th>Approver</th><th>Last used</th><th>Risk</th></tr></thead>
+        <tbody>${rows.map((r, i) => `<tr aria-selected="${i === 1}"><td><input type="checkbox" aria-label="Select ${r.name}" ${i === 1 ? "checked" : ""}></td><td>${r.name}</td><td>${r.system}</td><td>${r.access}</td><td class="muted">${r.owner}</td><td class="num muted">${ago(r.used)}</td><td class="${r.risk === "high" ? "risk-high" : r.risk === "med" ? "risk-med" : "muted"}">${riskWord[r.risk]}</td></tr>`).join("")}</tbody></table>
+        <div class="keys"><kbd>J</kbd> <kbd>K</kbd> move &nbsp; <kbd>A</kbd> approve &nbsp; <kbd>R</kbd> revoke &nbsp; <kbd>X</kbd> select</div></main></div>`,
+  },
+  d2: {
+    pros: ["Status is visible before reading: the health strip answers \"how bad is it?\"", "Inline usage lines and signal glyphs replace whole drill-down screens.", "Neutral chrome stays calm even when the data is alarming."],
+    cons: ["Easy to overload with semantic colour; strict rules are needed on what gets colour.", "The amber fill is 2.19:1 on white, so every mark needs a label or shape too.", "Can drift into the card-kit dashboard look if the strip is split into cards."],
+    meta: "Instrument Sans. Ink #1B2230, muted #596273 (6.14:1); data ramp OK #16855A, watch #9A6A00, risk #C93838. Radius 6 px. Motion: bars grow once, KPIs count on refresh (M12).",
+    render: () => `<div class="d2">
+      <header><h2>Q4 access certification</h2><p>Due Friday 12 December</p><button class="btn">Export</button></header>
+      <section class="health" aria-label="Review health">
+        <div><div class="label">Reviewed</div><div class="big num"><span data-count="62">62</span>%</div>
+          <div class="bar" role="img" aria-label="62 percent reviewed: 48 percent approved, 14 percent revoked"><i style="width:48%;background:#1F9D6B"></i><i style="width:14%;background:#D64545"></i></div>
+          <div class="label" style="margin-top:6px">Approved 48% &nbsp; Revoked 14% &nbsp; Open 38%</div></div>
+        <div class="stat"><div><b class="num high" data-count="38">38</b><span class="label">high risk</span></div><div><b class="num med" data-count="12">12</b><span class="label">overdue</span></div><div><b class="num" data-count="214">214</b><span class="label">open</span></div></div>
+        <div class="bysys" aria-label="Progress by system">${[["Salesforce",71],["AWS",44],["GitHub",80],["Okta",52]].map(([s,p]) => `<span>${s}</span><span class="track"><i style="width:${p}%"></i></span><span class="num label">${p}%</span>`).join("")}</div>
+      </section>
+      <div class="tbl"><table><thead><tr><th>Person</th><th>System</th><th>Access</th><th>Usage, 12 weeks</th><th>Signals</th><th>Last used</th><th>Risk</th></tr></thead>
+        <tbody>${rows.map((r) => `<tr><td>${r.name}</td><td>${r.system}</td><td>${r.access}</td><td>${spark(r.usage)}</td><td>${glyph(r.sig)}<span class="sr-only">${r.sig.filter(Boolean).length} risk signals</span></td><td class="num">${ago(r.used)}</td><td><span class="pill ${r.risk}">${riskWord[r.risk]}</span></td></tr>`).join("")}</tbody></table></div></div>`,
+  },
+  d3: {
+    pros: ["Instant wayfinding: navy is navigation, mist is summary, white is work.", "Reads as stable and serious, which helps regulated buyers.", "Exactly one mint call to action, so hierarchy is unmistakable."],
+    cons: ["Heavy colour fields tire the eyes over a full day; the rail costs 220 px.", "Brand colours become structure, so re-theming means re-layout.", "Mint fails as text on white (1.44:1); designers need guardrails."],
+    meta: "Manrope. Navy #10243A (white text 15.72:1), mint #31F2BF used only as a fill with navy text (10.92:1), mist #EDF1F5, slate #4E6172 (6.41:1). Radius 8 px. Motion: route change (M04); band figures count once.",
+    render: () => `<div class="d3">
+      <nav aria-label="Primary"><div class="logo">Keyward</div><a href="#" aria-current="page">Access reviews</a><a href="#">Policies</a><a href="#">Evidence</a><a href="#">Reports</a><a href="#">Settings</a></nav>
+      <main><section class="band" aria-label="Summary"><h2>Q4 access certification</h2>
+        <div class="kpis"><a href="#"><b class="num" data-count="214">214</b><span>open reviews</span></a><a href="#"><b class="num" data-count="38">38</b><span>high-risk grants</span></a><a href="#"><b class="num" data-count="12">12</b><span>overdue</span></a><a href="#"><b>Fri 12 Dec</b><span>deadline</span></a></div>
+        <button class="cta">Start high-risk reviews</button></section>
+        <section class="work" aria-label="Reviews"><table><thead><tr><th>Person</th><th>System</th><th>Access</th><th>Approver</th><th>Last used</th><th>Risk</th><th>Decision</th></tr></thead>
+        <tbody>${rows.slice(0, 7).map((r) => `<tr><td>${r.name}</td><td>${r.system}</td><td>${r.access}</td><td>${r.owner}</td><td class="num">${ago(r.used)}</td><td><span class="tag ${r.risk}">${riskWord[r.risk]}</span></td><td><span class="dec"><button>Keep</button><button>Remove</button></span></td></tr>`).join("")}</tbody></table></section></main></div>`,
+  },
+  d4: {
+    pros: ["Built for occasional reviewers: one decision at a time, with the reason beside it.", "Friendly and approachable; full-verb buttons say exactly what happens.", "System font: no font loading and a native feel on every OS."],
+    cons: ["Lowest density; experts need a table view as well.", "Can read as consumer-grade to enterprise procurement.", "Rounded corners and bright blue are common, so there is little brand ownership."],
+    meta: "System UI stack. Ink #1D1D1F, muted #5C5C5C (6.41:1), blue #0A6CDB (white text 5.02:1; W11's #11A8FF would be 2.6:1), blush #FBEBE9. Radius 12 px and pills. Motion: the detail pane enters on each item (M01). Click a person to try it.",
+    render: () => `<div class="d4">
+      <section class="queue" aria-label="Your reviews"><h2>Your reviews <span><span class="num" id="left">${rows.length}</span> left</span></h2>
+        <ul>${rows.map((r, i) => `<li><button data-i="${i}" aria-current="${i === 0}"><b>${r.name}</b><small>${r.access} in ${r.system}, ${ago(r.used)}</small></button></li>`).join("")}</ul></section>
+      <section class="detail" id="d4detail" aria-live="polite"></section></div>`,
+  },
+  d5: {
+    pros: ["The fastest route to understanding for executives and auditors.", "The most distinctive of the five; screenshots well into reports.", "The summary sentence gives screen-reader users the whole situation at once."],
+    cons: ["Poor for repetitive work: the big type pushes the list down.", "The sentence needs reliable data and careful copy; a wrong summary is worse than none.", "Dark-only hurts print and bright rooms; a light theme must be designed too."],
+    meta: "Newsreader for the sentence and figures, Public Sans for the rest. Text #ECEAE4 on #14161B (15.04:1), muted #A3A8B3 (7.59:1), semantic amber, red and green only. Radius 2 px. Motion: one load moment; the numbers count up (M01 + M12).",
+    render: () => `<div class="d5">
+      <p class="kicker">Q4 access certification, week 3 of 4</p>
+      <h2><span class="n" data-count="38">38</span> people hold high-risk access they haven't used in 90 days. <span class="n" data-count="12">12</span> reviews are overdue, and the deadline is Friday.</h2>
+      <section class="urgent" aria-label="Most urgent"><h3>Most urgent</h3>
+        <ol>${rows.filter((r) => r.risk === "high").concat(rows.filter((r) => r.risk === "med").slice(0, 2)).map((r) => `<li><span>${r.access} in ${r.system}, <span class="${r.risk === "high" ? "red" : "amber"}">${r.reason.replace(/\.$/, "").replace(/^./, (c) => c.toLowerCase())}</span></span><span class="who">${r.name}</span><button>Review</button></li>`).join("")}</ol></section>
+      <nav aria-label="More views"><a href="#">By system</a><a href="#">By manager</a><a href="#">Full table</a></nav></div>`,
+  },
+};
+
+const screen = document.getElementById("screen");
+function countUp(root) {
+  root.querySelectorAll("[data-count]").forEach((el) => {
+    const to = +el.dataset.count; if (reduced()) { el.textContent = to; return; }
+    const t0 = performance.now(), dur = 420;
+    const step = (t) => { const p = Math.min(1, (t - t0) / dur); const e = 1 - Math.pow(1 - p, 3); el.textContent = Math.round(to * e); if (p < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  });
+}
+function d4Detail(i, animate) {
+  const r = rows[i], el = document.getElementById("d4detail");
+  el.innerHTML = `<h3>${r.name} has ${r.access} access in ${r.system}</h3><p>Last used ${ago(r.used)}. Approver: ${r.owner}.</p>
+    <div class="why"><b>Why you're seeing this</b>${r.reason}</div>
+    <div class="facts"><div><small>Teammates with this access</small>${r.peers}</div><div><small>Risk</small>${riskWord[r.risk]}</div><div><small>Granted</small>14 March 2025</div></div>
+    <div class="actions"><button class="primary">Keep access</button><button>Remove access</button></div>`;
+  if (animate) { el.classList.remove("detail-in"); void el.offsetWidth; el.classList.add("detail-in"); }
+}
+function show(id) {
+  const d = DIRS[id];
+  screen.innerHTML = d.render();
+  document.getElementById("pros").innerHTML = d.pros.map((p) => `<li>${p}</li>`).join("");
+  document.getElementById("cons").innerHTML = d.cons.map((p) => `<li>${p}</li>`).join("");
+  document.getElementById("meta").textContent = d.meta;
+  if (id === "d4") {
+    d4Detail(0, false);
+    screen.querySelectorAll(".queue button").forEach((b) => b.addEventListener("click", () => {
+      screen.querySelectorAll(".queue button").forEach((x) => x.setAttribute("aria-current", "false"));
+      b.setAttribute("aria-current", "true"); d4Detail(+b.dataset.i, true);
+    }));
+  }
+  if (id === "d2" && !reduced()) screen.querySelectorAll(".bar i, .bysys i").forEach((b) =>
+    b.animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], { duration: 420, easing: "cubic-bezier(0.22,1,0.36,1)" }));
+  if (id === "d2" || id === "d3" || id === "d5") countUp(screen);
+}
+let current = "d1";
+document.querySelectorAll('input[name="dir"]').forEach((r) => r.addEventListener("change", () => {
+  current = r.value;
+  if (reduced()) { show(current); return; }
+  screen.classList.add("is-out");                                   // M03 crossfade: 160 ms out, 240 ms in
+  setTimeout(() => { show(current); screen.classList.remove("is-out"); }, 160);
+}));
+show(current);
+</script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+{
+  "$description": "Motion tokens. Source of truth: animation-guidelines.md sections 1, 2 and 11. Format follows the W3C Design Tokens draft ($value/$type).",
+  "duration": {
+    "instant": { "$value": "0ms", "$type": "duration", "reduced": "0ms" },
+    "micro": { "$value": "120ms", "$type": "duration", "reduced": "120ms" },
+    "short": { "$value": "240ms", "$type": "duration", "reduced": "0ms" },
+    "medium": { "$value": "420ms", "$type": "duration", "reduced": "120ms" },
+    "long": { "$value": "640ms", "$type": "duration", "reduced": "120ms" },
+    "xl": { "$value": "1000ms", "$type": "duration", "reduced": "0ms" },
+    "short-exit": { "$value": "160ms", "$type": "duration", "reduced": "0ms" },
+    "medium-exit": { "$value": "280ms", "$type": "duration", "reduced": "120ms" },
+    "long-exit": { "$value": "400ms", "$type": "duration", "reduced": "120ms" }
+  },
+  "easing": {
+    "out": { "$value": [0.22, 1, 0.36, 1], "$type": "cubicBezier", "gsap": "power3.out" },
+    "expo-out": { "$value": [0.16, 1, 0.3, 1], "$type": "cubicBezier", "gsap": "expo.out" },
+    "in-out": { "$value": [0.65, 0, 0.35, 1], "$type": "cubicBezier", "gsap": "power2.inOut" },
+    "in": { "$value": [0.55, 0, 1, 0.45], "$type": "cubicBezier", "gsap": "power2.in" },
+    "linear": { "$value": "linear", "$type": "string", "gsap": "none" },
+    "step": { "$value": "steps(1, end)", "$type": "string", "gsap": "steps(1)" }
+  },
+  "stagger": {
+    "small": { "$value": "30ms", "$type": "duration", "reduced": "0ms" },
+    "large": { "$value": "60ms", "$type": "duration", "reduced": "0ms" },
+    "cap": { "$value": "300ms", "$type": "duration" }
+  },
+  "distance": {
+    "motion": { "$value": "12px", "$type": "dimension", "reduced": "0px" }
+  }
+}

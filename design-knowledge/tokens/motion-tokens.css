@@ -1,0 +1,56 @@
+/* Motion tokens. Source of truth: animation-guidelines.md §1, §2, §11.
+   Check against the markdown with tokens/check-tokens.mjs (node). */
+:root {
+  --dur-instant: 0ms;
+  --dur-micro: 120ms;
+  --dur-short: 240ms;
+  --dur-medium: 420ms;
+  --dur-long: 640ms;
+  --dur-xl: 1000ms;
+
+  --dur-short-exit: 160ms;
+  --dur-medium-exit: 280ms;
+  --dur-long-exit: 400ms;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-expo-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
+  --ease-linear: linear;
+  --ease-step: steps(1, end);
+
+  --stagger-small: 30ms;
+  --stagger-large: 60ms;
+  --stagger-cap: 300ms;
+
+  --motion-distance: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-short: 0ms;
+    --dur-medium: 120ms;
+    --dur-long: 120ms;
+    --dur-xl: 0ms;
+    --dur-short-exit: 0ms;
+    --dur-medium-exit: 120ms;
+    --dur-long-exit: 120ms;
+    --stagger-small: 0ms;
+    --stagger-large: 0ms;
+    --motion-distance: 0px;
+  }
+}
+
+/* A site-level "reduce motion" switch sets this attribute on <html>. */
+:root[data-reduce-motion] {
+  --dur-short: 0ms;
+  --dur-medium: 120ms;
+  --dur-long: 120ms;
+  --dur-xl: 0ms;
+  --dur-short-exit: 0ms;
+  --dur-medium-exit: 120ms;
+  --dur-long-exit: 120ms;
+  --stagger-small: 0ms;
+  --stagger-large: 0ms;
+  --motion-distance: 0px;
+}

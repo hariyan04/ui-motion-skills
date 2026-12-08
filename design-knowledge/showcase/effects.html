@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Motion spec and effects library: live demos</title>
+<script>if (matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.setAttribute("data-reduce-motion", "");</script>
+<style>
+/* Tokens: values identical to tokens/motion-tokens.css (inlined so the page works on its own). The page adds data-motion-override so its switch can preview full motion when the system asks for less. */
+:root {
+  --dur-instant: 0ms; --dur-micro: 120ms; --dur-short: 240ms; --dur-medium: 420ms; --dur-long: 640ms; --dur-xl: 1000ms;
+  --dur-short-exit: 160ms; --dur-medium-exit: 280ms; --dur-long-exit: 400ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1); --ease-expo-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1); --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
+  --ease-linear: linear; --ease-step: steps(1, end);
+  --motion-distance: 12px;
+  --ink: #111316; --muted: #5E6166; --line: #E3E4E6; --focus: #1F4FD1; --paper: #fff; --bg: #F5F5F6;
+}
+/* No-JS fallback. With JS, the head script turns the system preference into data-reduce-motion, and the page switch can override it to preview full motion. */
+@media (prefers-reduced-motion: reduce) { :root:not([data-motion-override]) { --dur-short: 0ms; --dur-medium: 120ms; --dur-long: 120ms; --dur-xl: 0ms; --dur-short-exit: 0ms; --dur-medium-exit: 120ms; --dur-long-exit: 120ms; --motion-distance: 0px; } }
+:root[data-reduce-motion] { --dur-short: 0ms; --dur-medium: 120ms; --dur-long: 120ms; --dur-xl: 0ms; --dur-short-exit: 0ms; --dur-medium-exit: 120ms; --dur-long-exit: 120ms; --motion-distance: 0px; }
+
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--bg); }
+.progress { position: fixed; inset: 0 0 auto; height: 3px; background: var(--focus); transform: scaleX(0); transform-origin: 0 50%; z-index: 20; }
+header.top { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 16px; padding: 12px 28px; background: var(--bg); }
+header.top h1 { font-size: 17px; margin: 0; flex: 1; font-weight: 600; }
+main { max-width: 1080px; margin: 0 auto; padding: 8px 28px 96px; }
+section { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 22px 24px; margin: 18px 0; }
+section > h2 { font-size: 18px; margin: 0 0 2px; font-weight: 600; }
+section > p.src { margin: 0 0 16px; color: var(--muted); font-size: 13.5px; max-width: 80ch; }
+.row { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+.btn { font: inherit; padding: 7px 14px; border-radius: 6px; border: 1px solid #8A8D93; background: #fff; color: var(--ink); cursor: pointer; }
+.btn.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.muted { color: var(--muted); }
+.num { font-variant-numeric: tabular-nums; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+label.toggle { display: inline-flex; gap: 8px; align-items: center; font-size: 14px; }
+
+/* 1. Easing lab */
+.curves { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; }
+.curve { border: 1px solid var(--line); border-radius: 6px; padding: 10px; }
+.curve svg { width: 100%; height: auto; display: block; }
+.curve b { display: block; font-size: 13px; font-weight: 600; }
+.curve small { color: var(--muted); font-size: 12.5px; }
+.track { position: relative; height: 18px; margin-top: 8px; border-radius: 9px; background: var(--bg); }
+.track i { position: absolute; left: 3px; top: 3px; width: 12px; height: 12px; border-radius: 50%; background: var(--ink); }
+.ladder { display: grid; grid-template-columns: 130px 1fr 60px; gap: 6px 12px; align-items: center; margin-top: 18px; font-size: 13.5px; }
+.ladder span.bar { height: 8px; background: var(--ink); border-radius: 4px; }
+
+/* 2. A1 toast with @starting-style */
+.toasts { position: relative; min-height: 120px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.toast { padding: 10px 14px; border-radius: 6px; background: var(--ink); color: #fff; font-size: 14px;
+  transition: opacity var(--dur-medium) var(--ease-out), transform var(--dur-medium) var(--ease-out); }
+@starting-style { .toast { opacity: 0; transform: translateY(var(--motion-distance)); } }
+.toast.is-leaving { opacity: 0; transform: translateY(calc(var(--motion-distance) * -0.67)); transition-duration: var(--dur-medium-exit); transition-timing-function: var(--ease-in); }
+
+/* 3. Route change */
+.viewport { position: relative; height: 150px; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.view { position: absolute; inset: 0; padding: 18px 20px; }
+.view h3 { margin: 0 0 6px; font-size: 20px; }
+.view p { margin: 0; color: var(--muted); max-width: 60ch; }
+
+/* 4. Hover */
+.link { position: relative; color: var(--ink); text-decoration: none; font-weight: 500; }
+.link::after { content: ""; position: absolute; inset-inline: 0; bottom: -2px; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: right; transition: transform var(--dur-short) var(--ease-in); }
+@media (hover: hover) and (pointer: fine) { .link:hover::after { transform: scaleX(1); transform-origin: left; transition: transform var(--dur-medium) var(--ease-out); } }
+.link:focus-visible::after { transform: scaleX(1); transform-origin: left; }
+.fillbtn { position: relative; overflow: hidden; font: inherit; font-weight: 600; padding: 14px 26px; border-radius: 6px; border: 1px solid var(--ink); background: #fff; color: var(--ink); cursor: pointer; isolation: isolate; }
+.fillbtn .fill { position: absolute; inset: 0; background: var(--ink); clip-path: inset(100% 0 0 0); z-index: -1; }
+.fillbtn .label { mix-blend-mode: difference; color: #fff; }
+.tile { display: block; width: 220px; border-radius: 6px; text-decoration: none; color: var(--ink); }
+.media { overflow: hidden; border-radius: 6px; aspect-ratio: 4 / 3; }
+.media div { width: 100%; height: 100%; background: radial-gradient(circle at 30% 30%, #9DB4E8, #2D3E66 70%); transition: transform var(--dur-long) var(--ease-out); }
+@media (hover: hover) and (pointer: fine) { :root:not([data-reduce-motion]) .tile:hover .media div { transform: scale(1.05); } }
+:root:not([data-reduce-motion]) .tile:focus-visible .media div { transform: scale(1.05); }
+.tile:focus-visible { outline: none; } .tile:focus-visible .media { outline: 2px solid var(--focus); outline-offset: 2px; }
+.petals { width: 54px; height: 54px; }
+:root:not([data-reduce-motion]) .petals { transition: transform 500ms var(--ease-out); }
+@media (hover: hover) and (pointer: fine) { .logo-btn:hover .petals { transform: rotate(72deg); } }
+.logo-btn:focus-visible .petals { transform: rotate(72deg); }
+.logo-btn { background: none; border: 0; padding: 6px; cursor: pointer; border-radius: 6px; }
+
+/* 5. SVG */
+.check { display: inline-flex; align-items: center; gap: 10px; font: inherit; background: none; border: 1px solid #8A8D93; border-radius: 6px; padding: 8px 14px; cursor: pointer; }
+.check svg { width: 22px; height: 22px; }
+.tick { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.check[aria-pressed="true"] .tick { stroke-dashoffset: 0; transition: stroke-dashoffset var(--dur-short) var(--ease-out); }
+.pathbox { position: relative; width: 260px; height: 100px; }
+.pathbox svg { position: absolute; inset: 0; }
+.packet { position: absolute; left: 0; top: 0; width: 12px; height: 12px; border-radius: 50%; background: var(--focus);
+  offset-path: path("M10 80 C 80 10, 170 10, 250 80"); offset-rotate: 0deg; offset-distance: 0%; }
+.packet.go { animation: travel var(--dur-long) var(--ease-in-out) both; }
+@keyframes travel { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+
+/* 6. Scroll-driven */
+.reveal-demo { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.reveal { border: 1px solid var(--line); border-radius: 6px; padding: 16px; min-height: 90px; }
+@supports (animation-timeline: view()) {
+  :root:not([data-reduce-motion]) .progress { animation: grow linear both; animation-timeline: scroll(root); }
+  :root:not([data-reduce-motion]) .reveal { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% cover 30%; }
+}
+@keyframes grow { to { transform: scaleX(1); } }
+@keyframes rise { from { opacity: 0; transform: translateY(24px); } }
+.io-reveal .reveal { opacity: 0; transform: translateY(12px); transition: opacity var(--dur-medium) var(--ease-out), transform var(--dur-medium) var(--ease-out); }
+.io-reveal .reveal.is-in { opacity: 1; transform: none; }
+
+/* 7. Components */
+.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.card { border: 1px solid var(--line); border-radius: 6px; padding: 12px; background: #fff; text-align: left; font: inherit; cursor: pointer; color: var(--ink); }
+.card.expanded { grid-column: 1 / -1; padding: 20px; }
+.card .more { display: none; color: var(--muted); margin-top: 6px; }
+.card.expanded .more { display: block; }
+dialog { border: 1px solid var(--line); border-radius: 8px; padding: 22px 24px; max-width: 420px; color: var(--ink);
+  opacity: 0; transform: translateY(calc(var(--motion-distance) * 0.67));
+  transition: opacity var(--dur-medium-exit) var(--ease-in), transform var(--dur-medium-exit) var(--ease-in), overlay var(--dur-medium-exit) allow-discrete, display var(--dur-medium-exit) allow-discrete; }
+dialog[open] { opacity: 1; transform: none; transition-duration: var(--dur-medium); transition-timing-function: var(--ease-out); }
+@starting-style { dialog[open] { opacity: 0; transform: translateY(var(--motion-distance)); } }
+dialog::backdrop { background: rgb(0 0 0 / 0.35); }
+.hold { position: relative; overflow: hidden; font: inherit; font-weight: 600; padding: 10px 18px; border-radius: 6px; border: 1px solid #B42318; color: #B42318; background: #fff; cursor: pointer; isolation: isolate; }
+.hold .fill { position: absolute; inset: 0; background: #FDE7E5; transform: scaleX(0); transform-origin: left; z-index: -1; }
+.kpi { font-size: 34px; font-weight: 600; margin: 0; line-height: 1.1; }
+.cells { display: grid; grid-template-columns: repeat(10, minmax(0, 28px)); gap: 4px; }
+.cell { width: 100%; aspect-ratio: 1; border-radius: 4px; background: var(--bg); border: 0; padding: 0; }
+@media (max-width: 640px) {
+  header.top { position: static; flex-wrap: wrap; gap: 6px 16px; padding: 12px 16px; }
+  header.top h1 { flex-basis: 100%; }
+  main { padding: 4px 12px 64px; }
+  section { padding: 18px 16px; }
+  .grid2 { grid-template-columns: minmax(0, 1fr); }
+  .curves { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cards { grid-template-columns: minmax(0, 1fr); }
+  .reveal-demo { grid-template-columns: minmax(0, 1fr); }
+  .ladder { grid-template-columns: 100px 1fr 52px; }
+}
+.cell[aria-selected="true"] { outline: 2px solid var(--focus); outline-offset: -2px; background: #EEF2FD; }
+.chart { display: flex; align-items: flex-end; gap: 8px; height: 120px; padding-top: 8px; }
+.chart span { width: 28px; background: var(--ink); border-radius: 3px 3px 0 0; transform-origin: 50% 100%; }
+</style>
+</head>
+<body>
+<div class="progress" aria-hidden="true"></div>
+<header class="top">
+  <h1>Motion spec and effects library: live demos</h1>
+  <span class="muted" id="sysNote" hidden style="font-size:13.5px">Your system asks for reduced motion. Clear the box to preview full motion.</span>
+  <label class="toggle"><input type="checkbox" id="rm"> Reduce motion</label>
+</header>
+<main>
+  <p class="muted">These are CSS and Web Animations versions of patterns documented in <code>animation-guidelines.md</code> (spec IDs M01–M18) and <code>frontend-effects-library.md</code> (technique IDs). There are no libraries on this page. The reduced-motion switch uses the same token overrides as <code>tokens/motion-tokens.css</code>.</p>
+
+  <section aria-labelledby="h-ease">
+    <h2 id="h-ease">Easing tokens</h2>
+    <p class="src">animation-guidelines §2. Shape classes from Behance frame measurements (B10, B11): arrivals are front-loaded (ease-out), exits are back-loaded (ease-in), and on-screen moves are symmetric. The cubic-bezier values are conventions, not measurements.</p>
+    <div class="curves" id="curves"></div>
+    <div class="row" style="margin-top:14px"><button class="btn primary" id="playEase">Play all at --dur-long (640 ms)</button></div>
+    <div class="ladder" id="ladder" aria-label="Duration tokens"></div>
+  </section>
+
+  <section aria-labelledby="h-ee">
+    <h2 id="h-ee">Enter and exit (A1, spec M01/M02)</h2>
+    <p class="src">Entry uses @starting-style, 420 ms, ease-out. Exit is 280 ms, ease-in: 0.67× the entrance, inside the 0.5–0.75× range seen in C5. Where @starting-style is unsupported, the toast simply appears.</p>
+    <div class="row"><button class="btn primary" id="addToast">Show toast</button><button class="btn" id="dropToast">Dismiss oldest</button></div>
+    <div class="toasts" id="toasts" role="status" style="margin-top:12px"></div>
+  </section>
+
+  <section aria-labelledby="h-route">
+    <h2 id="h-route">Route change (B2/F1, spec M04)</h2>
+    <p class="src">Accelerate out (160 ms, ease-in), swap instantly, decelerate in (420 ms, ease-out). The shape comes from the cut-on-motion pattern measured in B10 a8c9a7. Focus moves to the new heading once it is legible.</p>
+    <div class="row" style="margin-bottom:12px"><button class="btn" data-go="-1">Back</button><button class="btn primary" data-go="1">Next view</button></div>
+    <div class="viewport" id="vp"><div class="view" id="view"></div></div>
+  </section>
+
+  <section aria-labelledby="h-hover">
+    <h2 id="h-hover">Hover states with focus parity (E1–E5)</h2>
+    <p class="src">Every hover effect also responds to keyboard focus, and none trigger on touch. Patterns: C15 (unified hot state, directional fill, image zoom), C13 and C15 (underline sweep), W4 (72° symmetric rotation).</p>
+    <div class="grid2">
+      <div><p class="muted" style="margin:0 0 8px">E2 underline sweep: enters from the start, exits toward the end.</p><a class="link" href="#h-hover">Review policies</a> &nbsp; <a class="link" href="#h-hover">Export evidence</a></div>
+      <div><p class="muted" style="margin:0 0 8px">E3 directional fill: grows from the edge the pointer entered.</p><button class="fillbtn" id="fillbtn"><span class="fill" aria-hidden="true"></span><span class="label">Start review</span></button></div>
+      <div><p class="muted" style="margin:0 0 8px">E4 image zoom inside a fixed frame.</p><a class="tile" href="#h-hover"><div class="media"><div></div></div><span>Case study</span></a></div>
+      <div><p class="muted" style="margin:0 0 8px">E5 rotation by 360°/5 lands on the same silhouette.</p>
+        <button class="logo-btn" aria-label="Home"><svg class="petals" viewBox="-50 -50 100 100" aria-hidden="true"></svg></button></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-svg">
+    <h2 id="h-svg">SVG effects (D1, D2)</h2>
+    <p class="src">D1: a stroke draw with pathLength="1", 240 ms, ease-out; under reduced motion the tick appears instantly (it carries state). D2: offset-path travel, 640 ms, ease-in-out (both ends are visible).</p>
+    <div class="row" style="gap:40px">
+      <button class="check" aria-pressed="false" id="check"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="tick" pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Mark as reviewed</span></button>
+      <div class="row"><div class="pathbox"><svg viewBox="0 0 260 100" aria-hidden="true"><path d="M10 80 C 80 10, 170 10, 250 80" fill="none" stroke="#C9CBD0" stroke-dasharray="4 4"/></svg><div class="packet" id="packet"></div></div><button class="btn" id="send">Send packet</button></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-scroll">
+    <h2 id="h-scroll">Scroll-driven (G1, G2, G4)</h2>
+    <p class="src">The bar at the top of the page is scroll(root). These cards use view() with animation-range: entry 0% cover 30%, so each reveal finishes early. In browsers without scroll timelines an IntersectionObserver fallback runs. Scroll-driven animations have been Baseline Newly available since 2026-10-27.</p>
+    <div class="reveal-demo"><div class="reveal">Open reviews</div><div class="reveal">High risk</div><div class="reveal">Overdue</div></div>
+    <p class="muted" id="sdsupport" style="margin:10px 0 0;font-size:13.5px"></p>
+  </section>
+
+  <section aria-labelledby="h-comp">
+    <h2 id="h-comp">Component interactions (H1–H5, H7)</h2>
+    <p class="src">H1 FLIP with Web Animations (C14's idea, without GSAP). H2 native dialog with @starting-style; exit animations need display/overlay animation, which has no Firefox support. H3 hold-to-confirm with an alternative path. H4 count-up with the final value given to screen readers at once (B11 8f3b0a). H5 value-ordered stagger (B8). H7 stepped selection (B10 b8c28e).</p>
+    <div class="grid2">
+      <div><p class="muted" style="margin:0 0 8px">H1: click a card.</p><div class="cards" id="cards">
+        <button class="card" aria-expanded="false"><b>Salesforce</b><span class="more">71% reviewed. 12 high-risk grants remain.</span></button>
+        <button class="card" aria-expanded="false"><b>AWS</b><span class="more">44% reviewed. The owner of 3 roles has left.</span></button>
+        <button class="card" aria-expanded="false"><b>GitHub</b><span class="more">80% reviewed. 2 org owners to confirm.</span></button></div></div>
+      <div><p class="muted" style="margin:0 0 8px">H2 and H3.</p><div class="row">
+        <button class="btn" id="openDlg">Open dialog</button>
+        <button class="hold" id="hold"><span class="fill" aria-hidden="true"></span>Hold to revoke all</button>
+        <span class="sr-only" aria-live="polite" id="holdStatus"></span></div>
+        <p class="muted" style="font-size:13.5px;margin:8px 0 0">Can't hold? <a href="#" id="altRevoke">Revoke with a confirmation step</a>.</p></div>
+      <div><p class="muted" style="margin:0 0 8px">H4: KPI count on refresh.</p><p class="kpi num"><span id="kpiAnim" aria-hidden="true">214</span><span class="sr-only" id="kpiSr">214</span></p><span class="muted">open reviews</span><div class="row" style="margin-top:8px"><button class="btn" id="refresh">Refresh data</button></div></div>
+      <div><p class="muted" style="margin:0 0 8px">H7: arrow keys move the selection instantly.</p><div class="cells" id="cells" role="grid" aria-label="Calendar days"></div></div>
+      <div><p class="muted" style="margin:0 0 8px">H5: bars land in order of value, with a 0.3 s total spread.</p><div class="chart" id="chart" role="img" aria-label="Reviews per week: 12, 30, 18, 42, 26, 36"></div><div class="row" style="margin-top:8px"><button class="btn" id="replay">Replay</button></div></div>
+    </div>
+  </section>
+</main>
+
+<dialog id="dlg" aria-labelledby="dlgTitle">
+  <h2 id="dlgTitle" style="margin:0 0 8px;font-size:18px">Revoke 12 grants?</h2>
+  <p class="muted" style="margin:0 0 16px">People lose access immediately. You can re-grant from the audit log.</p>
+  <form method="dialog" class="row"><button class="btn">Cancel</button><button class="btn primary" value="ok">Revoke 12 grants</button></form>
+</dialog>
+
+<script>
+const root = document.documentElement;
+const sysReduce = matchMedia("(prefers-reduced-motion: reduce)");
+const reduced = () => root.hasAttribute("data-reduce-motion");
+const rmBox = document.getElementById("rm");
+rmBox.checked = sysReduce.matches;
+document.getElementById("sysNote").hidden = !sysReduce.matches;
+rmBox.addEventListener("change", () => {
+  root.toggleAttribute("data-reduce-motion", rmBox.checked);
+  root.toggleAttribute("data-motion-override", !rmBox.checked && sysReduce.matches);
+});
+const T = { micro: 120, short: 240, medium: 420, long: 640, shortExit: 160, mediumExit: 280, reduced: 120 };
+const E = { out: "cubic-bezier(0.22,1,0.36,1)", expo: "cubic-bezier(0.16,1,0.3,1)", inOut: "cubic-bezier(0.65,0,0.35,1)", in: "cubic-bezier(0.55,0,1,0.45)" };
+
+/* Easing lab */
+const curves = [
+  ["--ease-out", [0.22, 1, 0.36, 1], "Default: arrivals, responses", E.out],
+  ["--ease-expo-out", [0.16, 1, 0.3, 1], "Large arrivals, follow", E.expo],
+  ["--ease-in-out", [0.65, 0, 0.35, 1], "On-screen A to B moves", E.inOut],
+  ["--ease-in", [0.55, 0, 1, 0.45], "Exits, covers, wipes", E.in],
+  ["--ease-linear", [0, 0, 1, 1], "Scroll-linked, real progress", "linear"],
+  ["--ease-step", null, "Discrete state changes", "steps(1, end)"],
+];
+const bez = (p, t) => { const [x1, y1, x2, y2] = p; const c = (a, b, t) => 3 * a * t * (1 - t) ** 2 + 3 * b * t * t * (1 - t) + t ** 3; return [c(x1, x2, t), c(y1, y2, t)]; };
+document.getElementById("curves").innerHTML = curves.map(([name, p, use]) => {
+  let d;
+  if (p) { d = "M" + Array.from({ length: 41 }, (_, i) => bez(p, i / 40)).map(([x, y]) => `${(x * 100).toFixed(1)},${(100 - y * 100).toFixed(1)}`).join(" L"); }
+  else d = "M0,100 L100,100 L100,0";
+  return `<div class="curve"><svg viewBox="-4 -4 108 108" aria-hidden="true"><rect x="0" y="0" width="100" height="100" fill="none" stroke="#E3E4E6"/><path d="${d}" fill="none" stroke="#111316" stroke-width="2"/></svg><b>${name}</b><small>${use}</small><div class="track"><i></i></div></div>`;
+}).join("");
+document.getElementById("playEase").addEventListener("click", () => {
+  document.querySelectorAll(".curve .track i").forEach((dot, i) => {
+    const dist = dot.parentElement.clientWidth - 18;
+    dot.animate([{ transform: "translateX(0)" }, { transform: `translateX(${dist}px)` }], { duration: reduced() ? 0 : T.long, easing: curves[i][3], fill: "forwards" });
+  });
+});
+document.getElementById("ladder").innerHTML = [["--dur-micro", 120], ["--dur-short", 240], ["--dur-medium", 420], ["--dur-long", 640], ["--dur-xl", 1000]].map(([n, v]) =>
+  `<span>${n}</span><span class="bar" style="width:${v / 10}%"></span><span class="num muted">${v} ms</span>`).join("");
+
+/* Toasts */
+let tn = 0;
+document.getElementById("addToast").addEventListener("click", () => {
+  const t = document.createElement("div"); t.className = "toast"; t.textContent = `Saved review ${++tn}`;
+  document.getElementById("toasts").append(t);
+});
+document.getElementById("dropToast").addEventListener("click", () => {
+  const t = document.querySelector(".toast:not(.is-leaving)"); if (!t) return;
+  t.classList.add("is-leaving");
+  setTimeout(() => t.remove(), reduced() ? T.reduced : T.mediumExit);
+});
+
+/* Route change */
+const views = [["Reviews", "214 open, 38 high risk. Due Friday."], ["Dana Okafor", "Admin in Salesforce, last used 94 days ago."], ["Evidence", "Export a signed record of every decision."]];
+let vi = 0, busy = false;
+const vp = document.getElementById("vp");
+const renderView = (el, i) => { el.innerHTML = `<h3 tabindex="-1">${views[i][0]}</h3><p>${views[i][1]}</p>`; };
+renderView(document.getElementById("view"), 0);
+document.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", async () => {
+  if (busy) return; busy = true;
+  const dir = +b.dataset.go; vi = (vi + dir + views.length) % views.length;
+  const old = vp.querySelector(".view"); const nw = document.createElement("div"); nw.className = "view"; renderView(nw, vi);
+  if (reduced()) {
+    old.inert = true; nw.style.opacity = 0; vp.append(nw);
+    await Promise.all([old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: T.reduced, fill: "forwards" }).finished, nw.animate([{ opacity: 0 }, { opacity: 1 }], { duration: T.reduced, fill: "forwards" }).finished]);
+  } else {
+    await old.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: `translateY(${-8 * dir}px)` }], { duration: T.shortExit, easing: E.in, fill: "forwards" }).finished;
+    old.inert = true; vp.append(nw);
+    await nw.animate([{ opacity: 0, transform: `translateY(${12 * dir}px)` }, { opacity: 1, transform: "none" }], { duration: T.medium, easing: E.out, fill: "backwards" }).finished;
+  }
+  nw.style.opacity = ""; old.remove(); nw.querySelector("h3").focus({ preventScroll: true }); busy = false;
+}));
+
+/* E3 directional fill with unified hot state (E1) */
+const EDGE = { top: "inset(0 0 100% 0)", bottom: "inset(100% 0 0 0)", left: "inset(0 100% 0 0)", right: "inset(0 0 0 100%)" };
+function nearestEdge(e, el) { const r = el.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height; const d = { left: x, right: 1 - x, top: y, bottom: 1 - y }; return Object.keys(d).reduce((a, b) => (d[a] < d[b] ? a : b)); }
+function hotState(el, onChange) {
+  let hovered = false, focused = false; const update = () => onChange(hovered || focused);
+  el.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") { hovered = true; update(); } });
+  el.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") { hovered = false; update(); } });
+  el.addEventListener("focusin", (e) => { focused = e.target.matches(":focus-visible"); update(); });
+  el.addEventListener("focusout", (e) => { if (!el.contains(e.relatedTarget)) { focused = false; update(); } });
+}
+const fb = document.getElementById("fillbtn"), fill = fb.querySelector(".fill"); let edge = "bottom", wasHot = false;
+fb.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") edge = nearestEdge(e, fb); });
+fb.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") edge = nearestEdge(e, fb); }, { capture: true });
+fb.addEventListener("focusin", () => { edge = "bottom"; });
+hotState(fb, (on) => {
+  if (on === wasHot) return; wasHot = on;
+  const frames = on ? [{ clipPath: EDGE[edge] }, { clipPath: "inset(0)" }] : [{ clipPath: "inset(0)" }, { clipPath: EDGE[edge] }];
+  fill.animate(frames, { duration: reduced() ? 0 : on ? 300 : 240, easing: on ? E.out : E.in, fill: "forwards" });
+});
+
+/* E5 petals */
+document.querySelector(".petals").innerHTML = Array.from({ length: 5 }, (_, i) => `<ellipse rx="11" ry="24" cy="-22" transform="rotate(${i * 72})" fill="#111316"/>`).join("") + `<circle r="7" fill="#fff"/>`;
+
+/* D1 tick, D2 packet */
+const chk = document.getElementById("check");
+chk.addEventListener("click", () => chk.setAttribute("aria-pressed", chk.getAttribute("aria-pressed") === "true" ? "false" : "true"));
+const pk = document.getElementById("packet");
+pk.addEventListener("animationend", () => { pk.classList.remove("go"); pk.style.offsetDistance = "100%"; });
+document.getElementById("send").addEventListener("click", () => {
+  pk.style.offsetDistance = ""; pk.classList.remove("go"); void pk.offsetWidth;
+  if (reduced()) { pk.style.offsetDistance = "100%"; return; }
+  pk.classList.add("go");
+});
+
+/* G4 fallback */
+const sd = CSS.supports("animation-timeline: view()");
+document.getElementById("sdsupport").textContent = sd ? "This browser supports scroll timelines, so the CSS version is running." : "This browser has no scroll timelines, so the IntersectionObserver fallback is running.";
+if (!sd && !reduced()) {
+  root.classList.add("io-reveal");
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -15% 0px" });
+  document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+}
+
+/* H1 FLIP */
+const cardsEl = document.getElementById("cards");
+cardsEl.addEventListener("click", (e) => {
+  const card = e.target.closest(".card"); if (!card) return;
+  const all = [...cardsEl.children]; const first = new Map(all.map((c) => [c, c.getBoundingClientRect()]));
+  const open = !card.classList.contains("expanded");
+  all.forEach((c) => { c.classList.remove("expanded"); c.setAttribute("aria-expanded", "false"); });
+  if (open) { card.classList.add("expanded"); card.setAttribute("aria-expanded", "true"); }
+  if (reduced()) return;
+  all.forEach((c) => {
+    const a = first.get(c), b = c.getBoundingClientRect();
+    const dx = a.left - b.left, dy = a.top - b.top, sx = a.width / b.width, sy = a.height / b.height;
+    if (!dx && !dy && sx === 1 && sy === 1) return;
+    c.animate([{ transformOrigin: "0 0", transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})` }, { transformOrigin: "0 0", transform: "none" }], { duration: T.medium, easing: E.inOut });
+  });
+});
+
+/* H2 dialog */
+const dlg = document.getElementById("dlg");
+document.getElementById("openDlg").addEventListener("click", () => dlg.showModal());
+document.getElementById("altRevoke").addEventListener("click", (e) => { e.preventDefault(); dlg.showModal(); });
+
+/* H3 hold to confirm */
+const hold = document.getElementById("hold"), hf = hold.querySelector(".fill"), hs = document.getElementById("holdStatus");
+let anim = null, done = false;
+const startHold = () => {
+  if (done) return;
+  anim = anim || hf.animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], { duration: 1200, easing: "linear", fill: "forwards" });
+  anim.playbackRate = 1; anim.play();
+  anim.onfinish = () => { if (anim.playbackRate > 0) { done = true; hs.textContent = "All grants revoked (demo)"; hold.lastChild.textContent = "Revoked"; } };
+};
+const cancelHold = () => { if (anim && !done) { anim.playbackRate = -5; anim.play(); } };
+hold.addEventListener("pointerdown", startHold);
+["pointerup", "pointerleave", "pointercancel"].forEach((t) => hold.addEventListener(t, cancelHold));
+hold.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && !e.repeat) { e.preventDefault(); startHold(); } });
+hold.addEventListener("keyup", (e) => { if (e.key === "Enter" || e.key === " ") cancelHold(); });
+
+/* H4 KPI */
+const fmt = new Intl.NumberFormat("en");
+let kv = 214;
+document.getElementById("refresh").addEventListener("click", () => {
+  const from = kv; kv = Math.max(0, kv - Math.round(5 + Math.random() * 20));
+  document.getElementById("kpiSr").textContent = fmt.format(kv);
+  const out = document.getElementById("kpiAnim");
+  if (reduced()) { out.textContent = fmt.format(kv); return; }
+  const t0 = performance.now(), to = kv;
+  const step = (t) => { const p = Math.min(1, (t - t0) / T.medium), e = 1 - (1 - p) ** 3; out.textContent = fmt.format(Math.round(from + (to - from) * e)); if (p < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+});
+
+/* H7 stepped selection grid */
+const cells = document.getElementById("cells"); let sel = 0;
+cells.innerHTML = Array.from({ length: 3 }, (_, r) => `<div role="row" style="display:contents">` + Array.from({ length: 10 }, (_, c) => { const i = r * 10 + c;
+  return `<button class="cell" role="gridcell" aria-label="Day ${i + 1}" tabindex="${i ? -1 : 0}" aria-selected="${!i}"></button>`; }).join("") + `</div>`).join("");
+cells.addEventListener("keydown", (e) => {
+  const move = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 10, ArrowUp: -10 }[e.key]; if (move === undefined) return;
+  e.preventDefault(); const n = Math.min(29, Math.max(0, sel + move)); const list = cells.querySelectorAll(".cell");
+  list[sel].setAttribute("aria-selected", "false"); list[sel].tabIndex = -1;
+  sel = n; list[sel].setAttribute("aria-selected", "true"); list[sel].tabIndex = 0; list[sel].focus();
+});
+cells.addEventListener("click", (e) => { const c = e.target.closest(".cell"); if (!c) return; const list = [...cells.querySelectorAll(".cell")]; list[sel].setAttribute("aria-selected", "false"); list[sel].tabIndex = -1; sel = list.indexOf(c); c.setAttribute("aria-selected", "true"); c.tabIndex = 0; });
+
+/* H5 data-driven stagger */
+const vals = [12, 30, 18, 42, 26, 36], max = Math.max(...vals);
+const chart = document.getElementById("chart");
+chart.innerHTML = vals.map((v) => `<span style="height:${(v / max) * 100}%"></span>`).join("");
+const playChart = () => { if (reduced()) return; [...chart.children].forEach((b, i) =>
+  b.animate([{ transform: "scaleY(0)" }, { transform: "scaleY(1)" }], { duration: T.medium, easing: E.out, delay: (vals[i] / max) * 300, fill: "backwards" })); };
+document.getElementById("replay").addEventListener("click", playChart);
+new IntersectionObserver(([e], o) => { if (e.isIntersecting) { playChart(); o.disconnect(); } }).observe(chart);
+</script>
+</body>
+</html>
